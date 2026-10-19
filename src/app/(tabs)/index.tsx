@@ -1,5 +1,6 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -8,6 +9,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { WebBadge } from '@/components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { supabase } from '@/supabase';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -53,6 +55,19 @@ export default function HomeScreen() {
             title="Fresh start"
             hint={<ThemedText type="code">npm run reset-project</ThemedText>}
           />
+          <Link href="/home" asChild>
+            <Pressable>
+              <HintRow title="Home / Detail demo" hint={<ThemedText type="code">/home</ThemedText>} />
+            </Pressable>
+          </Link>
+          <Link href="/map" asChild>
+            <Pressable>
+              <HintRow title="Kort" hint={<ThemedText type="code">/map</ThemedText>} />
+            </Pressable>
+          </Link>
+          <Pressable onPress={() => supabase.auth.signOut()}>
+            <HintRow title="Log ud" hint={<ThemedText type="code">signOut</ThemedText>} />
+          </Pressable>
         </ThemedView>
 
         {Platform.OS === 'web' && <WebBadge />}
