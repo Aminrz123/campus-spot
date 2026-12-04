@@ -1,23 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MapScreen from './src/MapScreen';
 import AddSpotScreen from './src/AddSpotScreen';
+import DetailScreen from './src/DetailScreen';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
-
-function DetailScreen({ route }) {
-  const { spot } = route.params;
-  return (
-    <View style={styles.detail}>
-      <Text>{spot.title || 'Spot'}</Text>
-      {!!spot.hours && <Text>Åbningstider: {spot.hours}</Text>}
-    </View>
-  );
-}
 
 function CampusTabs() {
   return (
@@ -38,7 +27,3 @@ export default function App() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  detail: { padding: 16, gap: 8 },
-});
