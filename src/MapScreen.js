@@ -14,24 +14,45 @@ const loadingMessage = 'Henter spots …';
 
 export default function MapScreen({ navigation }) {
   const [spots, setSpots] = useState([]);
-  const [message, setMessage] = useState(loadingMessage);
+  const [message, setMessage] = useState(
+    supabase ? loadingMessage : 'Tilføj Supabase-oplysningerne i .env.local.'
+  );
 
-  function loadSpots() {
-    return supabase.from('spots').select('*').then(({ data, error }) => {
-      if (error) {
-        setMessage('Kunne ikke hente spots: ' + error.message);
-        return;
+  // Henter spots fra Supabase
+  async function loadSpots() {
+    const { data, error } = await supabase
+      .from('spots')
+      .select('*');
+
+    if (error) {
+      setMessage('Kunne ikke hente spots: ' + error.message);
+      return;
+    }
+
+    const markers = data.filter((spot) => {
+      const latitude = spot.latitude;
+      const longitude = spot.longitude;
+
+      const validLatitude = Number.isFinite(latitude) && latitude >= -90 && latitude <= 90;
+      const validLongitude = Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+
+      if (validLatitude && validLongitude) {
+        return true;
       }
 
-      const markers = data.filter(({ latitude, longitude }) =>
-        Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
-        Number.isFinite(longitude) && Math.abs(longitude) <= 180
-      );
-      setSpots(markers);
-      setMessage(markers.length ? '' : 'Der er endnu ingen spots på kortet.');
+      return false;
     });
+
+    setSpots(markers);
+
+    if (markers.length === 0) {
+      setMessage('Der er endnu ingen spots på kortet.');
+    } else {
+      setMessage('');
+    }
   }
 
+  // Henter spots, når kortet åbner første gang
   useEffect(() => {
     if (supabase) loadSpots();
   }, []);
@@ -41,17 +62,30 @@ export default function MapScreen({ navigation }) {
     loadSpots();
   }
 
-  const status = supabase ? message : 'Tilføj Supabase-oplysningerne i .env.local.';
+  const isLoading = message === loadingMessage;
 
   return (
     <View style={styles.screen}>
-      {status ? <Text style={styles.message} accessibilityLiveRegion="polite">{status}</Text> : null}
-      <Button title="Opdater kort" onPress={refreshMap} disabled={!supabase || message === loadingMessage} />
+      {message && (
+        <Text style={styles.message} accessibilityLiveRegion="polite">
+          {message}
+        </Text>
+      )}
+
+      <Button
+        title="Opdater kort"
+        onPress={refreshMap}
+        disabled={!supabase || isLoading}
+      />
+
       <MapView style={styles.screen} initialRegion={copenhagen}>
         {spots.map((spot) => (
           <Marker
             key={spot.id}
-            coordinate={{ latitude: spot.latitude, longitude: spot.longitude }}
+            coordinate={{
+              latitude: spot.latitude,
+              longitude: spot.longitude,
+            }}
             title={spot.title || 'Spot'}
             onPress={() => navigation.navigate('Detaljer', { spot })}
           />
