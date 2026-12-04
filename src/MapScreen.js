@@ -52,10 +52,12 @@ export default function MapScreen({ navigation }) {
     }
   }
 
-  // Henter spots, når kortet åbner første gang
+  // Henter spots første gang og igen, når brugeren vender tilbage til kortet.
   useEffect(() => {
-    if (supabase) loadSpots();
-  }, []);
+    if (!supabase) return;
+    loadSpots();
+    return navigation.addListener('focus', refreshMap);
+  }, [navigation]);
 
   function refreshMap() {
     setMessage(loadingMessage);

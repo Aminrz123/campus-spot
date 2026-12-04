@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import MapScreen from './src/MapScreen';
+import AddSpotScreen from './src/AddSpotScreen';
 
 const Stack = createNativeStackNavigator();
 const Tabs = createBottomTabNavigator();
@@ -16,10 +17,6 @@ function DetailScreen({ route }) {
       {!!spot.hours && <Text>Åbningstider: {spot.hours}</Text>}
     </View>
   );
-}
-
-function AddSpotScreen() {
-  return <Text>Her kan du oprette et spot</Text>;
 }
 
 function CampusTabs() {
