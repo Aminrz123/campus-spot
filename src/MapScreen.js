@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { supabase } from './supabase';
 
@@ -14,6 +14,7 @@ const loadingMessage = 'Henter spots …';
 
 export default function MapScreen({ navigation }) {
   const [spots, setSpots] = useState([]);
+  const [search, setSearch] = useState('');
   const [message, setMessage] = useState(
     supabase ? loadingMessage : 'Tilføj Supabase-oplysningerne i .env.local.'
   );
@@ -79,6 +80,23 @@ export default function MapScreen({ navigation }) {
         onPress={refreshMap}
         disabled={!supabase || isLoading}
       />
+
+      <TextInput
+        style={styles.message}
+        placeholder="Søg efter et studiested"
+        accessibilityLabel="Søg efter et studiested"
+        value={search}
+        onChangeText={setSearch}
+      />
+      {search.trim() !== '' && spots
+        .filter((spot) => (spot.title || '').toLowerCase().includes(search.trim().toLowerCase()))
+        .map((spot) => (
+          <Button
+            key={spot.id}
+            title={spot.title}
+            onPress={() => navigation.navigate('Detaljer', { spot })}
+          />
+        ))}
 
       <MapView style={styles.screen} initialRegion={copenhagen}>
         {spots.map((spot) => (
